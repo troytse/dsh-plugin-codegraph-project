@@ -52,7 +52,7 @@ dsh plugin --profile web add link:/path/to/dsh-plugin-codegraph-project
 需要 Node.js 20 或更高版本，并且 DSH 部署提供 `@deepseek-ai/dsh-subprocess` 与
 `@deepseek-ai/dsh-tools`。
 
-**两条依赖线都支持**：**0.1.5** 线上由宿主 settings namespace 在本行之上叠一层用户覆盖；**0.2.0** 及以后该 namespace 根本注册不了——0.2.0 移除了插件可注册的设置命名空间——本行的 `config` 是唯一设置通道（插件会打一行日志说明，见[配置](#配置)）。插件在 **0.2.1-rc.2** 与 0.2.0、0.1.5 两条线上均通过测试。
+**两条依赖线都支持**：**0.1.5** 线上由宿主 settings namespace 在本行之上叠一层用户覆盖；**0.2.0** 及以后该 namespace 根本注册不了——0.2.0 移除了插件可注册的设置命名空间——本行的 `config` 是唯一设置通道（插件会打一行日志说明，见[配置](#配置)）。当前测试在 **0.3.0-rc.2** 上验证；0.2.1-rc.2、0.2.0、0.1.5 仍在兼容范围内。
 
 除此之外不需要任何准备：服务通过 `npx` 拉到一个由本插件管理的缓存目录，不需要全局安装 CodeGraph。
 
@@ -220,7 +220,8 @@ node scripts/stdio-probe.mjs /已建索引的项目路径 1.6.0
 测试套件用 stub MCP 服务替代真实服务，因此确定、离线；`scripts/real-codegraph-e2e.mjs`
 才是验证真实协议、真实查询、进程共享与进程回收的脚本，需要热缓存或网络。
 
-CI 在 Node.js 20、22、24 上跑 `npm run lint` 与 `npm test`。
+CI 在 Node.js 24（DSH 0.3 要求的运行时）上跑 `npm run lint` 与 `npm test`；lint 仍按声明的
+`engines.node` 下限检查随包发布的代码。
 
 ### 发布
 

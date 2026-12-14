@@ -22,6 +22,7 @@ import { Context } from '@deepseek-ai/cordis'
 import { createScope, scopeTarget } from '@deepseek-ai/dsh-scope'
 import systemPromptPlugin from '@deepseek-ai/dsh-system-prompt'
 import toolsPlugin from '@deepseek-ai/dsh-tools'
+import { NativeToolRegistry } from '@deepseek-ai/dsh-tools/pipeline'
 import { apply as applyPlugin, Config } from '../lib/index.js'
 import { fakeSubprocess } from './fake-subprocess.js'
 
@@ -61,9 +62,22 @@ function makeProject(t, { indexed }) {
  */
 async function harness(t, options = {}) {
   const ctx = new Context()
+  // DSH 0.3's SystemPrompt registers its section-admission projection. The
+  // integration fixture does not exercise session admission, so a minimal
+  // projection handle is enough to let the real services activate.
+  ctx.provide('sessionProjections', {
+    register: async () => ({
+      stateOf: () => ({ sections: [], complete: false, needsRebuild: false }),
+    }),
+  })
   ctx.plugin(systemPromptPlugin)
   ctx.plugin(toolsPlugin)
-  await new Promise((resolve) => setTimeout(resolve, 30))
+  for (let attempt = 0; attempt < 100 && ctx.get('tools') === undefined; attempt += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 10))
+  }
+  const tools = ctx.get('tools')
+  if (tools === undefined) throw new Error('the tools service did not activate')
+  tools.setRoot(new NativeToolRegistry())
 
   const agents = new Map()
   const spawned = []
@@ -99,7 +113,7 @@ async function harness(t, options = {}) {
   }))
   await new Promise((resolve) => setTimeout(resolve, 30))
   t.after(() => rmSync(join(tmpdir(), 'cgraph-int-cache'), { recursive: true, force: true }))
-  return { ctx, agents, spawned, tools: ctx.get('tools'), systemPrompt: ctx.get('systemPrompt') }
+  return { ctx, agents, spawned, tools, systemPrompt: ctx.get('systemPrompt') }
 }
 
 /**
@@ -135,18 +149,22 @@ async function waitFor(predicate, timeoutMs = 6_000) {
 
 /** Tool names registered on the root registry. */
 function registeredTools(h) {
-  return h.tools.schemas().map((schema) => schema.name)
+  return h.tools.getAll().map((tool) => tool.name)
 }
 
 /** Call one tool as a given session, exactly as the model dispatch does. */
 async function callTool(h, agent, name, args) {
-  return h.tools.execute({
-    name,
-    arguments: args,
-    callId: `call-${String(agent.id)}-${name}`,
+  const batch = await h.tools.execute({
+    calls: [{
+      type: 'tool-call',
+      id: `call-${String(agent.id)}-${name}`,
+      name,
+      arguments: JSON.stringify(args),
+    }],
     signal: new AbortController().signal,
     agent,
   })
+  return batch.results[0].result
 }
 
 /** Flatten a tool result's text for assertions. */

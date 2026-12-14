@@ -58,7 +58,7 @@ Both dependency lines are supported: on the **0.1.5** line a host settings names
 override over this row, while from the **0.2.0** line onward that namespace cannot be registered at
 all — 0.2.0 removed plugin-registered settings namespaces — so the row's `config` is the only
 settings channel (the plugin logs one line saying so; see [Configuration](#configuration)).
-The plugin is tested on **0.2.1-rc.2** as well as on the 0.2.0 and 0.1.5 lines.
+The plugin is verified on **0.3.0-rc.2**; the 0.2.1-rc.2, 0.2.0 and 0.1.5 lines remain in the supported range.
 
 Nothing else is needed: the server is fetched through `npx` into a plugin-owned cache, so
 there is no global CodeGraph install to manage.
@@ -255,7 +255,8 @@ The test suite substitutes a stub MCP server for the real one, so it is determin
 offline; `scripts/real-codegraph-e2e.mjs` is the script that verifies the real protocol,
 a real query, process sharing, and process reaping, and needs a warm npx cache or network.
 
-CI runs `npm run lint` and `npm test` on Node.js 20, 22, and 24.
+CI runs `npm run lint` and `npm test` on Node.js 24 (the runtime DSH 0.3 requires); the lint
+step still checks the shipped code against the declared `engines.node` minimum.
 
 ### Releasing
 

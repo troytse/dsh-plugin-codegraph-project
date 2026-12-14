@@ -4,6 +4,18 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.1.6] - 2026-12-15
+
+### 修复
+
+- **兼容 DSH 0.3.0-rc.2**：`engines.dsh` 与 `@deepseek-ai/dsh-subprocess` / `@deepseek-ai/dsh-tools` 的 peer 范围追加 `>=0.3.0-rc.2 <0.4.0-0` 线。插件使用的 `defineTool`、`ctx.tools.register/guard`、`ctx.subprocess.spawn`、`systemPrompt.section` 与 `agent/created` / `agent/disposed` 事件在 0.3 中仍然存在且兼容，无需修改运行时代码。
+- **测试依赖升级到 0.3.0-rc.2**：集成测试按 0.3 的 `systemPrompt` 依赖（`sessionProjections`）、原生工具根（`NativeToolRegistry`）和批量 `ctx.tools.execute()` 契约更新。
+
+### 验证
+
+- DSH `0.3.0-rc.2` 依赖线下 `node --test test/*.test.js` **103/103**。
+- `npm run lint`（`node --check` + Node 20 兼容性检查）通过。
+
 ## [0.1.5] - 2026-10-18
 
 ### 修复

@@ -12,13 +12,11 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      # Node.js 20 reached end-of-life in April 2026, and GitHub now forces the Node.js 20
-      # action runtime to Node.js 24 and warns on every job for it. The package still DECLARES
-      # `engines.node: ">=20"`, so `npm run lint` runs `scripts/check-node-compat.mjs` instead:
-      # it refuses APIs that do not exist on the declared minimum, which is the failure a CI leg
-      # on Node.js 20 used to catch (and did catch once, for `Promise.withResolvers`).
+      # DSH 0.3's test dependencies require Node.js 24. The package still DECLARES
+      # `engines.node: ">=20"` for older DSH lines, so `npm run lint` runs
+      # `scripts/check-node-compat.mjs` against that declared minimum instead.
       matrix:
-        node-version: ['22', '24']
+        node-version: ['24']
     steps:
       - uses: actions/checkout@v4
 
